@@ -76,21 +76,69 @@ export async function saveProject(project) {
 }
 
 export async function createProject(name) {
-  const project = {
-    ...cloneProject(DEFAULT_PROJECT),
-    id: crypto.randomUUID(),
+  const project = buildProject({
     name: name || "New Project",
-    createdAt: Date.now(),
-    updatedAt: Date.now(),
-  };
+    entryFile: DEFAULT_PROJECT.entryFile,
+    files: DEFAULT_PROJECT.files,
+  });
   const db = await getDb();
   await db.put(STORE_NAME, project);
   return project;
 }
 
+export async function createProjectFromTemplate(template, name) {
+  const project = buildProject({
+    name: name || template.name,
+    entryFile: template.entryFile,
+    files: template.files,
+  });
+  const db = await getDb();
+  await db.put(STORE_NAME, project);
+  return project;
+}
+
+export async function deleteProject(id) {
+  const db = await getDb();
+  await db.delete(STORE_NAME, id);
+}
+
+export async function duplicateProject(project, name) {
+  const copy = {
+    ...project,
+    id: crypto.randomUUID(),
+    name: name || `${project.name} Copy`,
+    createdAt: Date.now(),
+    updatedAt: Date.now(),
+    files: cloneFiles(project.files),
+  };
+  const db = await getDb();
+  await db.put(STORE_NAME, copy);
+  return copy;
+}
+
 function cloneProject(project) {
   return {
     ...project,
-    files: project.files.map((file) => ({ ...file })),
+    files: cloneFiles(project.files),
+  };
+}
+
+function cloneFiles(files) {
+  return files.map((file) => {
+    if (file.encoding === "binary" && file.content instanceof ArrayBuffer) {
+      return { ...file, content: file.content.slice(0) };
+    }
+    return { ...file };
+  });
+}
+
+function buildProject({ name, entryFile, files }) {
+  return {
+    id: crypto.randomUUID(),
+    name: name || "New Project",
+    entryFile: entryFile || "main.py",
+    files: cloneFiles(files || DEFAULT_PROJECT.files),
+    createdAt: Date.now(),
+    updatedAt: Date.now(),
   };
 }

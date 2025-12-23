@@ -9,6 +9,17 @@ npm install
 npm run dev
 ```
 
+## App Pages
+- `/` Home
+- `/dashboard` Dashboard
+- `/workspace` Workspace
+- `/projects` Projects
+- `/templates` Templates
+- `/docs` Docs
+- `/settings` Settings
+- `/help` Help
+- `/about` About
+
 ## Backend (dev-only, optional)
 This FastAPI app exists for local development and future phases only.
 It must not execute user Python code in Phase-1 production.

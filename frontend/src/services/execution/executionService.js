@@ -16,7 +16,7 @@ export class ExecutionService {
     this.remoteExecutor = new RemoteExecutor();
   }
 
-  async run({ project, entryFile, mode }) {
+  async run({ project, entryFile, mode, timeoutMs }) {
     const preflight = preflightCheck(project);
     if (!preflight.ok) {
       return {
@@ -36,7 +36,7 @@ export class ExecutionService {
           project,
           entryFile,
           packages: this.detectPackages(project),
-          timeoutMs: DEFAULT_TIMEOUT_MS,
+          timeoutMs: timeoutMs || DEFAULT_TIMEOUT_MS,
         });
         return {
           ...result,

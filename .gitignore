@@ -33,3 +33,5 @@ lerna-debug.log*
 coverage/
 .coverage
 htmlcov/
+
+backend/uploads/
